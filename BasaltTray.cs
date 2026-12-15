@@ -13,8 +13,8 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Security.Cryptography;
 
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
 static class Program {
  static readonly string Root = @"C:\Basalt", Exe = @"C:\Basalt\bin\basalt.exe", Config = @"C:\Basalt\basalt_config.json";
  static NotifyIcon icon; static Process owned; static ToolStripMenuItem status, modelStatus, start, stop; static System.Windows.Forms.Timer timer; static int checking;
@@ -97,7 +97,7 @@ static class Program {
    var models=obj["models"] as object[]; if(models==null || models.Length!=1) throw new Exception("Редактор поддерживает конфигурацию ровно с одной моделью.");
    var model=models[0] as Dictionary<string,object>; if(model==null) throw new Exception("Не удалось прочитать модель.");
    using(var f=new Form()) {
-    f.Text="BasaltTray — настройки модели"; f.StartPosition=FormStartPosition.CenterScreen; f.FormBorderStyle=FormBorderStyle.FixedDialog; f.MaximizeBox=false; f.MinimizeBox=false; f.ClientSize=new Size(500,265);
+    f.Text="BasaltTray — настройки модели"; f.StartPosition=FormStartPosition.CenterScreen; f.FormBorderStyle=FormBorderStyle.FixedDialog; f.MaximizeBox=false; f.MinimizeBox=false; f.ClientSize=new Size(500,340);
     var title=new Label {Text="Модель: "+(model.ContainsKey("alias")?Convert.ToString(model["alias"]):"модель 1"),Left=18,Top=15,Width=460}; f.Controls.Add(title);
     f.Controls.Add(new Label {Text="Максимальный контекст:",Left=18,Top=50,Width=200});
     var ctx=new NumericUpDown {Left=235,Top=47,Width=220,Minimum=1024,Maximum=1048576,Increment=1024,ThousandsSeparator=true}; ctx.Value=model.ContainsKey("max-context")?Convert.ToDecimal(model["max-context"]):131072; f.Controls.Add(ctx);
@@ -105,9 +105,14 @@ static class Program {
     var kv=new ComboBox {Left=235,Top=83,Width=220,DropDownStyle=ComboBoxStyle.DropDownList}; kv.Items.AddRange(new object[]{"int8","fp16","nvfp4","q4_0","k8v4","k8v5"}); var current=model.ContainsKey("kv")?Convert.ToString(model["kv"]):"fp16"; if(!kv.Items.Contains(current)) kv.Items.Add(current); kv.SelectedItem=current; f.Controls.Add(kv);
     f.Controls.Add(new Label {Text="Обработка изображений:",Left=18,Top=122,Width=200});
     var vision=new ComboBox {Left=235,Top=119,Width=220,DropDownStyle=ComboBoxStyle.DropDownList}; vision.Items.AddRange(new object[]{"off","dynamic","cpu","0"}); var vm=model.ContainsKey("vision")?Convert.ToString(model["vision"]):"off"; if(!vision.Items.Contains(vm)) vision.Items.Add(vm); vision.SelectedItem=vm; f.Controls.Add(vision);
-    f.Controls.Add(new Label {Text="Изменения вступят в силу после перезапуска Basalt.",Left=18,Top=160,Width=460});
-    var save=new Button {Text="Сохранить",Left=278,Top=205,Width=86}; var cancel=new Button {Text="Отмена",Left=370,Top=205,Width=86,DialogResult=DialogResult.Cancel}; f.Controls.Add(save); f.Controls.Add(cancel); f.CancelButton=cancel;
+    var server=obj.ContainsKey("server")?obj["server"] as Dictionary<string,object>:new Dictionary<string,object>(); if(server==null) throw new Exception("Некорректный раздел server.");
+    var lazy=new CheckBox {Text="Загружать модель при первом запросе",Left=18,Top=159,Width=440,Checked=server.ContainsKey("lazy") && Convert.ToBoolean(server["lazy"])}; f.Controls.Add(lazy);
+    f.Controls.Add(new Label {Text="Выгружать после простоя, сек. (0 — выкл.):",Left=18,Top=199,Width=300});
+    var idle=new NumericUpDown {Left=340,Top=196,Width=115,Minimum=0,Maximum=604800,Increment=60}; idle.Value=model.ContainsKey("idle-unload")?Convert.ToDecimal(model["idle-unload"]):0; f.Controls.Add(idle);
+    f.Controls.Add(new Label {Text="Изменения вступят в силу после перезапуска Basalt.",Left=18,Top=237,Width=460});
+    var save=new Button {Text="Сохранить",Left=278,Top=285,Width=86}; var cancel=new Button {Text="Отмена",Left=370,Top=285,Width=86,DialogResult=DialogResult.Cancel}; f.Controls.Add(save); f.Controls.Add(cancel); f.CancelButton=cancel;
     save.Click += delegate { try { var chosen=kv.SelectedItem.ToString(); if(chosen!="int8" && chosen!="fp16" && chosen!=current && MessageBox.Show("Выбранный формат хранит часть KV-кеша с точностью ниже 8 бит. Продолжить?", "BasaltTray", MessageBoxButtons.YesNo, MessageBoxIcon.Information)!=DialogResult.Yes) return; model["max-context"]=(int)ctx.Value; model["kv"]=chosen; model["vision"]=vision.SelectedItem.ToString();
+      server["lazy"]=lazy.Checked; obj["server"]=server; if(idle.Value==0) model.Remove("idle-unload"); else model["idle-unload"]=(int)idle.Value;
       var backup=Config+".backup-"+DateTime.Now.ToString("yyyyMMdd-HHmmssfff"); File.Copy(Config,backup,false);
       var tmp=Config+".basalttray.tmp"; if(File.Exists(tmp)) throw new Exception("Временный файл уже существует: "+tmp); File.WriteAllText(tmp,ser.Serialize(obj),new UTF8Encoding(false)); File.Replace(tmp,Config,null);
       MessageBox.Show("Настройки сохранены. Перезапустите Basalt, чтобы применить изменения.\nРезервная копия: "+backup,"BasaltTray"); f.Close();
