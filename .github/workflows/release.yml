@@ -17,14 +17,14 @@ jobs:
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe /out:BasaltTray.exe /reference:System.Windows.Forms.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll BasaltTray.cs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $version = (Get-Item BasaltTray.exe).VersionInfo.FileVersion
-          if ($version -ne '1.0.2.0') { throw "Unexpected version: $version" }
-          Compress-Archive -Path BasaltTray.exe,BasaltTray.cs,README.md -DestinationPath BasaltTray-1.0.2-windows-x64.zip
-          $hash = (Get-FileHash BasaltTray-1.0.2-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          [IO.File]::WriteAllText("$PWD\SHA256SUMS.txt", "$hash  BasaltTray-1.0.2-windows-x64.zip`n", [Text.UTF8Encoding]::new($false))
+          if ($version -ne '1.0.3.0') { throw "Unexpected version: $version" }
+          Compress-Archive -Path BasaltTray.exe,BasaltTray.cs,README.md -DestinationPath BasaltTray-1.0.3-windows-x64.zip
+          $hash = (Get-FileHash BasaltTray-1.0.3-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$PWD\SHA256SUMS.txt", "$hash  BasaltTray-1.0.3-windows-x64.zip`n", [Text.UTF8Encoding]::new($false))
       - name: Publish release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.2 BasaltTray-1.0.2-windows-x64.zip SHA256SUMS.txt --target "${{ github.sha }}" --title "BasaltTray 1.0.2" --notes "Prototype update: enable TLS 1.2 for update checks. Windows x64; requires .NET Framework 4 and Basalt installed at C:\Basalt. This binary is unsigned. GUI, startup, model controls and update checks are not yet tested end to end. See README for details." --prerelease
+          gh release create v1.0.3 BasaltTray-1.0.3-windows-x64.zip SHA256SUMS.txt --target "${{ github.sha }}" --title "BasaltTray 1.0.3" --notes "Prototype update: check for stable BasaltTray updates at startup and on demand. Windows x64; requires .NET Framework 4 and Basalt installed at C:\Basalt. This binary is unsigned. GUI, startup, model controls and update checks are not yet tested end to end. See README for details." --prerelease
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
