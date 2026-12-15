@@ -1,4 +1,4 @@
-# BasaltTray 1.0.0
+# BasaltTray 1.0.1
 
 Windows tray manager for a locally installed Basalt inference server. Provides model load/unload, model file selection, configuration editing, API addresses, login startup options and update checks.
 
@@ -17,7 +17,7 @@ Run the executable and right-click its tray icon. Model configuration changes ap
 ## Status
 Prototype: compilation and process startup were checked. GUI, autostart, model controls and update checks have not been tested end-to-end. Use backups. The binary is unsigned. Local API addresses use localhost and port 8080.
 
-# BasaltTray 1.0.0 — русский
+# BasaltTray 1.0.1 — русский
 
 Менеджер Basalt для системного трея Windows: загрузка и выгрузка модели, выбор локального файла, настройки, адреса API, автозапуск и проверка обновлений. Не является официальным приложением Basalt.
 
@@ -25,3 +25,10 @@ Prototype: compilation and process startup were checked. GUI, autostart, model c
 
 Это прототип: проверены сборка и запуск процесса, но интерфейс, автозапуск, управление моделью и сетевые проверки ещё не прошли сквозное тестирование. Остановка сервера принудительно завершает только дерево процессов, запущенное текущим сеансом BasaltTray. EXE не подписан.
 
+
+
+## Lazy loading / Отложенная загрузка
+
+In model settings, enable **Load on first request** and set the idle unload timeout in seconds (0 disables it). Restart Basalt to apply. The server stays available while the model is unloaded; first inference waits for loading.
+
+В настройках модели включите загрузку при первом запросе и задайте время выгрузки после простоя в секундах (0 — отключить). Для применения перезапустите Basalt. Сервер остаётся доступным, но первый ответ потребует загрузки модели.
