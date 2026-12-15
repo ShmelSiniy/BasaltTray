@@ -13,8 +13,8 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Security.Cryptography;
 
-[assembly: System.Reflection.AssemblyVersion("1.0.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.0.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.2.0")]
 static class Program {
  static readonly string Root = @"C:\Basalt", Exe = @"C:\Basalt\bin\basalt.exe", Config = @"C:\Basalt\basalt_config.json";
  static NotifyIcon icon; static Process owned; static ToolStripMenuItem status, modelStatus, start, stop; static System.Windows.Forms.Timer timer; static int checking;
@@ -25,6 +25,7 @@ static class Program {
  [STAThread] static void Main() {
   bool created; using (var mutex = new Mutex(true, "Local\\BasaltTrayUser", out created)) {
    if (!created) { MessageBox.Show("BasaltTray уже запущен. Проверьте значок в трее.", "BasaltTray"); return; }
+   ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
    Application.EnableVisualStyles();
    var menu = new ContextMenuStrip(); status = new ToolStripMenuItem("Проверка состояния..."); status.Enabled=false; menu.Items.Add(status);
    modelStatus=new ToolStripMenuItem("Модель: состояние неизвестно"); modelStatus.Enabled=false; menu.Items.Add(modelStatus);
